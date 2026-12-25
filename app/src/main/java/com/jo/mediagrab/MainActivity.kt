@@ -93,6 +93,7 @@ class MainActivity : AppCompatActivity() {
         })
 
         findViewById<MaterialButton>(R.id.queueBtn).setOnClickListener { enqueueUrls() }
+        findViewById<MaterialButton>(R.id.updateYtdlpBtn).setOnClickListener { updateYtDlp() }
         findViewById<MaterialButton>(R.id.pickVideoBtn).setOnClickListener { pickVideoLauncher.launch("video/*") }
 
         handleShareIntent(intent)
@@ -101,6 +102,25 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShareIntent(intent)
+    }
+
+    private fun updateYtDlp() {
+        val btn = findViewById<MaterialButton>(R.id.updateYtdlpBtn)
+        btn.isEnabled = false
+        appendStatus("Updating yt-dlp…")
+        downloadExecutor.submit {
+            try {
+                val status = YoutubeDL.getInstance().updateYoutubeDL(
+                    applicationContext,
+                    YoutubeDL.UpdateChannel.STABLE
+                )
+                appendStatus("yt-dlp update: ${status?.name ?: "OK"}")
+            } catch (e: Exception) {
+                appendStatus("yt-dlp update error: ${e.message}")
+            } finally {
+                runOnUiThread { btn.isEnabled = true }
+            }
+        }
     }
 
     private fun handleShareIntent(intent: Intent?) {
